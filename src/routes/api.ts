@@ -5,29 +5,31 @@ import {
   addGuitar,
   getGuitarById,
   updateGuitar,
+  deleteGuitar,
 } from "../controllers/guitarController";
+import {
+  createOrder,
+  getMyOrders,
+  getAllOrders,
+  updateOrderStatus,
+} from "../controllers/orderController";
 import { verifyToken, isAdmin } from "../middlewares/auth";
 import { upload } from "../middlewares/upload";
 
-
 const router = express.Router();
-
 
 // Auth Routes
 router.post("/register", register);
 router.post("/login", login);
 
-
 // User Routes (Admin Only) - Lihat semua data user
 router.get("/users", verifyToken, isAdmin, getAllUsers);
 
-// Guitar Routes (Public/User) - Bisa search & filter
+// Guitar Routes (Public/User) - Search, filter, dan detail
 router.get("/guitars", verifyToken, getGuitars);
-
-// Guitar Routes (Public/User) - Lihat detail 1 gitar
 router.get("/guitars/:id", verifyToken, getGuitarById);
 
-// Guitar Routes (Admin Only) - Tambah gitar baru
+// Guitar Routes (Admin Only) - Tambah, update, dan hapus gitar
 router.post(
   "/guitars",
   verifyToken,
@@ -35,8 +37,6 @@ router.post(
   upload.single("image"),
   addGuitar,
 );
-
-// Guitar Routes (Admin Only) - Update gitar/gambar
 router.put(
   "/guitars/:id",
   verifyToken,
@@ -44,5 +44,14 @@ router.put(
   upload.single("image"),
   updateGuitar,
 );
+router.delete("/guitars/:id", verifyToken, isAdmin, deleteGuitar);
+
+// Order Routes (User) - Buat pesanan & lihat riwayat sendiri
+router.post("/orders", verifyToken, createOrder);
+router.get("/orders/my", verifyToken, getMyOrders);
+
+// Order Routes (Admin Only) - Lihat semua pesanan & konfirmasi status
+router.get("/orders", verifyToken, isAdmin, getAllOrders);
+router.put("/orders/:id/status", verifyToken, isAdmin, updateOrderStatus);
 
 export default router;

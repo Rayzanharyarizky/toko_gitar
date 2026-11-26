@@ -20,14 +20,28 @@ export const getAllUsers = async (req: Request, res: Response) => {
 export const register = async (req: Request, res: Response) => {
   try {
     const { name, email, password } = req.body;
+    if (
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !name.trim() ||
+      !email.trim() ||
+      !password.trim()
+    ) {
+      return res.status(400).json({ message: "Semua field wajib diisi" });
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
 
     await db.query(
       "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
-      [name, email, hashedPassword],
+      [name.trim(), email.trim(), hashedPassword],
     );
     res.status(201).json({ message: "Registrasi berhasil" });
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ message: "Email sudah terdaftar" });
+    }
     res.status(500).json({ message: "Error server", error });
   }
 };

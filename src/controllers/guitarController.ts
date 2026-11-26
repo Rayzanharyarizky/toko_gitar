@@ -3,7 +3,16 @@ import db from "../config/db";
 import cloudinary from "../config/cloudinary";
 import { guitarSchema } from "../validators/guitarSchema";
 
-// Get Semua Gitar (Dengan fitur Search Nama & Filter Kategori)
+export const deleteGuitar = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    await db.query("DELETE FROM guitars WHERE id = ?", [id]);
+    res.json({ message: "Gitar berhasil dihapus" });
+  } catch (error) {
+    res.status(500).json({ message: "Gagal menghapus gitar", error });
+  }
+};
+
 export const getGuitars = async (req: Request, res: Response) => {
   try {
     const { search, category_id } = req.query;
