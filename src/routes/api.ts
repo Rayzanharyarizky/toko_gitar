@@ -25,9 +25,9 @@ router.post("/login", login);
 // User Routes (Admin Only) - Lihat semua data user
 router.get("/users", verifyToken, isAdmin, getAllUsers);
 
-// Guitar Routes (Public/User) - Search, filter, dan detail
-router.get("/guitars", verifyToken, getGuitars);
-router.get("/guitars/:id", verifyToken, getGuitarById);
+// Guitar catalog and details are public; mutations remain admin-only.
+router.get("/guitars", getGuitars);
+router.get("/guitars/:id", getGuitarById);
 
 // Guitar Routes (Admin Only) - Tambah, update, dan hapus gitar
 router.post(
