@@ -1,5 +1,11 @@
 import express from "express";
-import { register, login, getAllUsers } from "../controllers/authController";
+import {
+  register,
+  login,
+  getAllUsers,
+  getProfile,
+  updateProfile,
+} from "../controllers/authController";
 import {
   getGuitars,
   addGuitar,
@@ -14,13 +20,21 @@ import {
   updateOrderStatus,
 } from "../controllers/orderController";
 import { verifyToken, isAdmin } from "../middlewares/auth";
-import { upload } from "../middlewares/upload";
+import { upload, uploadProfileImage } from "../middlewares/upload";
 
 const router = express.Router();
 
 // Auth Routes
 router.post("/register", register);
 router.post("/login", login);
+
+router.get("/profile", verifyToken, getProfile);
+router.put(
+  "/profile",
+  verifyToken,
+  uploadProfileImage,
+  updateProfile,
+);
 
 // User Routes (Admin Only) - Lihat semua data user
 router.get("/users", verifyToken, isAdmin, getAllUsers);

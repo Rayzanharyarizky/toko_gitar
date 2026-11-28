@@ -2,18 +2,89 @@ import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import db from "../config/db";
-
+import cloudinary from "../config/cloudinary";
+import { AuthRequest } from "../middlewares/auth";
 
 // Lihat Semua User (Hanya Admin)
 export const getAllUsers = async (req: Request, res: Response) => {
   try {
     // Kita mengecualikan password agar lebih aman saat data dikirim ke frontend
     const [rows] = await db.query(
-      "SELECT id, name, email, role, created_at FROM users"
+      "SELECT id, name, email, role, profile_image_url, created_at FROM users",
     );
     res.json(rows);
   } catch (error) {
     res.status(500).json({ message: "Error mengambil data user", error });
+  }
+};
+
+export const getProfile = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ message: "Sesi login tidak valid" });
+    }
+
+    const [rows]: any = await db.query(
+      "SELECT id, name, email, role, profile_image_url, created_at FROM users WHERE id = ?",
+      [userId],
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ message: "Profil tidak ditemukan" });
+    }
+    res.json(rows[0]);
+  } catch (error) {
+    res.status(500).json({ message: "Gagal memuat profil", error });
+  }
+};
+
+export const updateProfile = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ message: "Sesi login tidak valid" });
+    }
+
+    const name =
+      typeof req.body.name === "string" ? req.body.name.trim() : undefined;
+    if (name !== undefined && !name) {
+      return res.status(400).json({ message: "Nama tidak boleh kosong" });
+    }
+    if (!name && !req.file) {
+      return res.status(400).json({ message: "Tidak ada perubahan profil" });
+    }
+
+    const [rows]: any = await db.query(
+      "SELECT id, name, email, role, profile_image_url, created_at FROM users WHERE id = ?",
+      [userId],
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ message: "Profil tidak ditemukan" });
+    }
+
+    let profileImageUrl: string | null = rows[0].profile_image_url;
+    if (req.file) {
+      const base64 = Buffer.from(req.file.buffer).toString("base64");
+      const dataUri = `data:${req.file.mimetype};base64,${base64}`;
+      const uploaded = await cloudinary.uploader.upload(dataUri, {
+        folder: "gitar-shop/profiles",
+        resource_type: "image",
+      });
+      profileImageUrl = uploaded.secure_url;
+    }
+
+    await db.query(
+      "UPDATE users SET name = ?, profile_image_url = ? WHERE id = ?",
+      [name ?? rows[0].name, profileImageUrl, userId],
+    );
+
+    res.json({
+      ...rows[0],
+      name: name ?? rows[0].name,
+      profile_image_url: profileImageUrl,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Gagal memperbarui profil", error });
   }
 };
 
