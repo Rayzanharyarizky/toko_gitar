@@ -17,4 +17,4 @@ export const upload = multer({
   },
 });
 
-export const uploadProfileImage = upload;
+export const uploadProfileImage = upload.single("image");
