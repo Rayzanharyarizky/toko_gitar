@@ -1,28 +1,18 @@
 import multer from "multer";
-import { RequestHandler } from "express";
-const storage = multer.memoryStorage();
-export const upload = multer({ storage });
 
-const profileImageUpload = multer({
+const storage = multer.memoryStorage();
+
+export const upload = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (_req, file, callback) => {
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
-      callback(
-        new Error("Foto profil harus berformat JPEG, PNG, atau WebP"),
-        false,
-      );
-      return;
+  limits: {
+    fileSize: 2 * 1024 * 1024, // Maksimal 2MB
+  },
+  fileFilter: (_req, file, cb) => {
+    const allowedTypes = ["image/jpeg", "image/png", "image/jpg", "image/webp"];
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error("Format file harus berupa gambar (JPG, PNG, WEBP)"));
     }
-    callback(null, true);
   },
 });
-
-export const uploadProfileImage: RequestHandler = (req, res, next) => {
-  profileImageUpload.single("profile_image")(req, res, (error?: Error) => {
-    if (error) {
-      return res.status(400).json({ message: error.message });
-    }
-    next();
-  });
-};
