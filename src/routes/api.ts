@@ -24,6 +24,8 @@ import { upload, uploadProfileImage } from "../middlewares/upload";
 
 const router = express.Router();
 
+
+
 router.get("/", getGuitars);
 
 
