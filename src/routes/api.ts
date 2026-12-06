@@ -24,7 +24,9 @@ import { upload, uploadProfileImage } from "../middlewares/upload";
 
 const router = express.Router();
 
-// Auth Routes
+router.get("/", getGuitars);
+
+
 router.post("/register", register);
 router.post("/login", login);
 
